@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<!-- الجزء 1: صفحة البداية (Landing Page) — نظام التطور الشخصي -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام التطور الشخصي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0a0d12;
+    --bg-panel:rgba(255,255,255,0.035);
+    --border-glass:rgba(255,255,255,0.09);
+    --text-primary:#eef1f6;
+    --text-muted:#8992a3;
+    --accent-progress:#3e7bfa;
+    --accent-success:#2fd69a;
+    --accent-gold:#e8b84b;
+    --font-display:'El Messiri', serif;
+    --font-body:'Tajawal', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-deep);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-progress);color:#fff;}
+  a{color:inherit;text-decoration:none;}
+
+  /* خلفية محيطية */
+  .ambient{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 900px 500px at 80% -5%, rgba(62,123,250,0.16), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 10% 15%, rgba(232,184,75,0.08), transparent 55%);
+  }
+  .particle{
+    position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle, rgba(255,255,255,0.5), transparent 70%);
+    animation:drift 14s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%,100%{transform:translateY(0) translateX(0);opacity:.15;}
+    50%{transform:translateY(-40px) translateX(10px);opacity:.5;}
+  }
+
+  /* شريط التنقل */
+  nav{
+    position:fixed;top:0;insetInline:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 6%;
+    backdrop-filter:blur(0px);
+    transition:background .4s ease, backdrop-filter .4s ease, border-color .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    background:rgba(10,13,18,0.75);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-glass);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-weight:700;letter-spacing:.5px;}
+  .brand-mark{
+    width:26px;height:26px;flex-shrink:0;
+  }
+  .brand-mark svg{width:100%;height:100%;}
+  .brand span{font-size:15px;color:var(--text-primary);}
+  .nav-cta{
+    font-family:var(--font-body);
+    font-weight:700;font-size:14px;
+    padding:10px 22px;border-radius:999px;
+    background:var(--text-primary);color:var(--bg-deep);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(62,123,250,0.25);}
+
+  /* الواجهة الرئيسية Hero */
+  .hero{
+    position:relative;z-index:1;
+    min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:120px 6% 60px;
+  }
+  .hero-path{
+    position:absolute;inset:0;z-index:0;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0.9;
+  }
+  .hero-path svg{width:min(760px, 92vw);height:auto;filter:drop-shadow(0 0 18px rgba(62,123,250,0.08));}
+  .path-line{
+    fill:none;stroke-width:2.5;
+    stroke:url(#pathGradient);
+    stroke-linecap:round;
+    stroke-dasharray:1400;
+    stroke-dashoffset:1400;
+    animation:draw 2.6s cubic-bezier(.22,1,.36,1) forwards .3s;
+  }
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  .node{
+    opacity:0;
+    transform-origin:center;
+    animation:pop .5s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes pop{
+    0%{opacity:0;transform:scale(0);}
+    100%{opacity:1;transform:scale(1);}
+  }
+  .node-glow{filter:drop-shadow(0 0 8px currentColor);}
+
+  .eyebrow{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:2px;
+    color:var(--accent-progress);
+    display:inline-flex;align-items:center;gap:8px;
+    margin-bottom:22px;
+    padding:6px 14px;border:1px solid rgba(62,123,250,0.35);border-radius:999px;
+    background:rgba(62,123,250,0.06);
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-success);box-shadow:0 0 8px var(--accent-success);}
+
+  .hero h1{
+    position:relative;z-index:1;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(30px, 6.2vw, 60px);
+    line-height:1.25;
+    max-width:16ch;
+    background:linear-gradient(180deg, #ffffff 0%, #c9d3e0 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.sub{
+    position:relative;z-index:1;
+    margin-top:22px;
+    font-size:clamp(15px,2.2vw,18px);
+    color:var(--text-muted);
+    max-width:42ch;
+    line-height:1.9;
+  }
+  .hero-ctas{
+    position:relative;z-index:1;
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    margin-top:38px;
+  }
+  .btn-primary, .btn-secondary{
+    font-weight:700;font-size:15px;
+    padding:15px 30px;border-radius:999px;
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--accent-progress), #6aa0ff);
+    color:#fff;
+    box-shadow:0 10px 30px rgba(62,123,250,0.28);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(62,123,250,0.4);}
+  .btn-secondary{
+    background:var(--bg-panel);
+    border:1px solid var(--border-glass);
+    color:var(--text-primary);
+  }
+  .btn-secondary:hover{border-color:rgba(255,255,255,0.25);transform:translateY(-2px);}
+
+  .scroll-cue{
+    position:relative;z-index:1;margin-top:70px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    color:var(--text-muted);font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+  /* الأقسام (الركائز) */
+  section{position:relative;z-index:1;padding:100px 6%;}
+  .section-head{text-align:center;max-width:640px;margin:0 auto 56px;}
+  .section-head .eyebrow{margin-bottom:16px;}
+  .section-head h2{
+    font-family:var(--font-display);font-weight:700;
+    font-size:clamp(24px,4vw,34px);
+    margin-bottom:14px;
+  }
+  .section-head p{color:var(--text-muted);font-size:15px;line-height:1.9;}
+
+  .pillars{
+    display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:18px;max-width:1100px;margin:0 auto;
+  }
+  .pillar{
+    background:var(--bg-panel);
+    border:1px solid var(--border-glass);
+    border-radius:20px;
+    padding:30px 24px;
+    opacity:0;transform:translateY(24px);
+    transition:opacity .7s ease, transform .7s ease, border-color .3s ease, background .3s ease;
+  }
+  .pillar.in-view{opacity:1;transform:translateY(0);}
+  .pillar:hover{border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.055);}
+  .pillar-icon{
+    width:46px;height:46px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:18px;
+  }
+  .pillar-icon svg{width:22px;height:22px;}
+  .pillar h3{font-family:var(--font-display);font-size:18px;font-weight:600;margin-bottom:8px;}
+  .pillar p{font-size:13.5px;color:var(--text-muted);line-height:1.8;}
+
+  /* معاينة مؤشر التطور */
+  .score-preview{
+    display:flex;align-items:center;justify-content:center;gap:56px;
+    flex-wrap:wrap;
+    max-width:900px;margin:0 auto;
+    background:var(--bg-panel);border:1px solid var(--border-glass);
+    border-radius:28px;padding:50px 6%;
+  }
+  .ring-wrap{position:relative;width:180px;height:180px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);width:100%;height:100%;}
+  .ring-bg{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:10;}
+  .ring-fg{
+    fill:none;stroke:url(#ringGradient);stroke-width:10;stroke-linecap:round;
+    stroke-dasharray:502;stroke-dashoffset:502;
+    transition:stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1);
+  }
+  .ring-fg.in-view{stroke-dashoffset:90;}
+  .ring-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .ring-center b{font-family:var(--font-mono);font-size:38px;font-weight:700;}
+  .ring-center span{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);}
+  .score-text{max-width:340px;text-align:right;}
+  .score-text .eyebrow{margin-bottom:14px;}
+  .score-text h3{font-family:var(--font-display);font-size:22px;margin-bottom:12px;}
+  .score-text p{color:var(--text-muted);font-size:14px;line-height:1.9;margin-bottom:14px;}
+  .trend{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--font-mono);font-size:13px;font-weight:700;
+    color:var(--accent-success);
+  }
+
+  /* الدعوة الختامية */
+  .cta-band{
+    text-align:center;
+    background:linear-gradient(180deg, rgba(62,123,250,0.08), rgba(232,184,75,0.05));
+    border:1px solid var(--border-glass);
+    border-radius:32px;
+    max-width:1000px;margin:0 auto;padding:70px 6%;
+  }
+  .cta-band h2{font-family:var(--font-display);font-size:clamp(24px,4vw,36px);margin-bottom:16px;}
+  .cta-band p{color:var(--text-muted);margin-bottom:32px;font-size:15px;}
+
+  footer{
+    position:relative;z-index:1;
+    text-align:center;padding:50px 6% 40px;
+    color:var(--text-muted);font-size:13px;
+    border-top:1px solid var(--border-glass);
+    margin-top:40px;
+  }
+  footer .brand{justify-content:center;margin-bottom:10px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+    .path-line{stroke-dashoffset:0;}
+    .node{opacity:1;transform:scale(1);}
+  }
+  @media (max-width:640px){
+    .score-preview{flex-direction:column;text-align:center;padding:40px 24px;}
+    .score-text{text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="particle" style="width:4px;height:4px;top:20%;left:15%;animation-delay:0s;"></div>
+<div class="particle" style="width:3px;height:3px;top:65%;left:80%;animation-delay:3s;"></div>
+<div class="particle" style="width:5px;height:5px;top:40%;left:50%;animation-delay:6s;"></div>
+<div class="particle" style="width:3px;height:3px;top:80%;left:25%;animation-delay:9s;"></div>
+
+<nav id="nav">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 18L9 11L13 15L21 5" stroke="#3e7bfa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="5" r="2.4" fill="#e8b84b"/></svg>
+    </span>
+    <span>EVOLVE<span style="color:var(--text-muted)">.SYSTEM</span></span>
+  </div>
+  <a href="#" class="nav-cta">ابدأ رحلتك</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-path">
+    <svg viewBox="0 0 600 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="pathGradient" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#2fd69a"/>
+          <stop offset="55%" stop-color="#3e7bfa"/>
+          <stop offset="100%" stop-color="#e8b84b"/>
+        </linearGradient>
+      </defs>
+      <path class="path-line" d="M60,340 Q120,300 160,290 T230,220 Q290,190 330,180 T420,120 Q470,90 520,60"/>
+      <circle class="node node-glow" cx="60" cy="340" r="7" fill="#2fd69a" style="color:#2fd69a;animation-delay:.4s"/>
+      <circle class="node node-glow" cx="230" cy="220" r="6" fill="#4a90ff" style="color:#4a90ff;animation-delay:1.1s"/>
+      <circle class="node node-glow" cx="330" cy="180" r="6" fill="#4a90ff" style="color:#4a90ff;animation-delay:1.5s"/>
+      <circle class="node node-glow" cx="420" cy="120" r="7" fill="#3e7bfa" style="color:#3e7bfa;animation-delay:1.9s"/>
+      <circle class="node node-glow" cx="520" cy="60" r="9" fill="#e8b84b" style="color:#e8b84b;animation-delay:2.5s"/>
+    </svg>
+  </div>
+
+  <div class="eyebrow"><span class="dot"></span> LEVEL UP · نظام التطور الشخصي</div>
+  <h1>لا تتابع يومك فقط...<br>ابنِ مستقبلك.</h1>
+  <p class="sub">نظام ذكي يساعدك على بناء العادات، قياس تقدمك، وتحويل أهدافك إلى إنجازات حقيقية.</p>
+  <div class="hero-ctas">
+    <a href="#" class="btn-primary">ابدأ رحلتك</a>
+    <a href="#score" class="btn-secondary">شاهد تطورك</a>
+  </div>
+  <div class="scroll-cue">SCROLL<div>↓</div></div>
+</section>
+
+<section id="pillars">
+  <div class="section-head">
+    <div class="eyebrow" style="display:inline-flex">النظام</div>
+    <h2>كل ما تحتاجه لتتطور، في مكان واحد</h2>
+    <p>خمسة أنظمة تعمل معًا لتحوّل انضباطك اليومي إلى تقدّم يمكن قياسه.</p>
+  </div>
+  <div class="pillars">
+
+    <div class="pillar">
+      <div class="pillar-icon" style="background:rgba(62,123,250,0.12);color:#3e7bfa">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 6l2 2 2-2M4 12h16M4 12l2 2 2-2M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>المهام والمشاريع</h3>
+      <p>مهامك تتحول إلى مشاريع بمراحل واضحة، مش مجرد قائمة أشياء تنجزها.</p>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-icon" style="background:rgba(47,214,154,0.12);color:#2fd69a">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 6 9 6 14a6 6 0 0 0 12 0c0-2-1-3.5-2-5 0 2-1 3-2 3 .5-3-1-6-2-10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>نظام العادات</h3>
+      <p>ابنِ عاداتك يومًا بعد يوم، وشاهد سلسلة التزامك تكبر مع الوقت.</p>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-icon" style="background:rgba(232,184,75,0.12);color:#e8b84b">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10M11 20V4M18 20v-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      <h3>التحليل العميق</h3>
+      <p>يكتشف أنماطك الحقيقية: متى تكون أكثر إنتاجية، ومتى تفقد تركيزك.</p>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-icon" style="background:rgba(62,123,250,0.12);color:#3e7bfa">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>المدرب الذكي</h3>
+      <p>يقرأ بياناتك ويقترح عليك خطوتك التالية، مثل مدرب شخصي دائم الحضور.</p>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-icon" style="background:rgba(232,184,75,0.12);color:#e8b84b">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5.5" stroke="currentColor" stroke-width="2"/><path d="M8.5 14L7 21l5-2.5L17 21l-1.5-7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>الإنجازات</h3>
+      <p>ألقاب ومكافآت حقيقية على كل خطوة انضباط، من أول مهمة إلى 180 يومًا متواصلة.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="score">
+  <div class="score-preview">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 180 180">
+        <defs>
+          <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3e7bfa"/>
+            <stop offset="100%" stop-color="#e8b84b"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+        <circle class="ring-fg" id="ringFg" cx="90" cy="90" r="80"/>
+      </svg>
+      <div class="ring-center">
+        <b>82</b>
+        <span>/ 100</span>
+      </div>
+    </div>
+    <div class="score-text">
+      <div class="eyebrow">مؤشر التطور الشامل</div>
+      <h3>رقم واحد يلخّص تطورك</h3>
+      <p>يُحسب من التزامك، استمراريتك، وتركيزك — ويقارن أداءك الحالي بأدائك في الشهر الماضي.</p>
+      <div class="trend">↑ تطورت بنسبة 26% عن الشهر الماضي</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cta-band">
+    <h2>جاهز تشوف كيف تطورت؟</h2>
+    <p>ابدأ اليوم، وخلّي كل يوم يضيف رقمًا حقيقيًا لتطورك.</p>
+    <a href="#" class="btn-primary">ابدأ رحلتك مجانًا</a>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 18L9 11L13 15L21 5" stroke="#3e7bfa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="5" r="2.4" fill="#e8b84b"/></svg>
+    </span>
+    <span>EVOLVE<span style="color:var(--text-muted)">.SYSTEM</span></span>
+  </div>
+  <p>نظام التطور الشخصي — ابنِ نسختك الأقوى، يومًا بعد يوم.</p>
+</footer>
+
+<script>
+  // تأثير الشريط عند التمرير
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // كشف الظهور عند التمرير (البطاقات والحلقة)
+  const revealTargets = document.querySelectorAll('.pillar, .ring-fg');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  revealTargets.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
