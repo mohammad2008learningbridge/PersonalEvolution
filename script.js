@@ -1,5 +1,5 @@
 // ==================================================================
-// نظام التطور الشخصي — بدون أي اعتماد على الإنترنت (كل شي مدمج بالملف)
+// نظام التطور الشخصي — بدون أي اعتماد على الإنترنت لغير خط Cairo
 // ==================================================================
 
 // ---------- مكتبة أيقونات SVG مدمجة ----------
@@ -44,17 +44,14 @@ const ICON_SVGS = {
 };
 
 function iconHtml(name){ return ICON_SVGS[name] || ''; }
-
 function mountIcons(root=document){
-  root.querySelectorAll('[data-icon]').forEach(el=>{
-    el.innerHTML = iconHtml(el.dataset.icon);
-  });
+  root.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML = iconHtml(el.dataset.icon); });
 }
 
 const STORAGE_KEY = 'pe_state_v1';
+const THEME_KEY = 'pe_theme_v1';
 const arabicMonths = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const arabicWeekdays = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-// نستخدم أرقام إنجليزية عادية (0,1,2..) لأنها الأوضح على كل الأجهزة ومطابقة للتصميم الأصلي
 function toArabicNum(n){ return String(n); }
 
 // ---------- أدوات التاريخ ----------
@@ -67,9 +64,15 @@ function todayKey(){ return dateKey(todayDate()); }
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw) return JSON.parse(raw);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(!s.notifications) s.notifications = [];
+      if(!s.unlockedAchievements) s.unlockedAchievements = [];
+      if(!s.goalNotifDates) s.goalNotifDates = [];
+      return s;
+    }
   }catch(e){}
-  return { createdAt: todayKey(), habits: [], logs: {} };
+  return { createdAt: todayKey(), habits: [], logs: {}, notifications: [], unlockedAchievements: [], goalNotifDates: [] };
 }
 function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 let state = loadState();
@@ -95,6 +98,7 @@ function toggleHabit(id){
   const log = ensureTodayLog();
   log.done[id] = !log.done[id];
   saveState();
+  checkDailyGoalNotification();
 }
 
 function computeStreaks(){
@@ -137,6 +141,82 @@ function dayRate(key){
   const log = state.logs[key];
   if(!log || !log.total) return null;
   return Math.round((Object.values(log.done).filter(Boolean).length / log.total) * 100);
+}
+
+// ==================================================================
+// الإشعارات — نظام حقيقي مبني على أحداث فعلية بالتطبيق
+// ==================================================================
+function pushNotification(text){
+  state.notifications.unshift({ text, time: new Date().toISOString(), read:false });
+  state.notifications = state.notifications.slice(0, 30);
+  saveState();
+}
+function checkDailyGoalNotification(){
+  if(state.habits.length === 0) return;
+  const log = state.logs[todayKey()];
+  if(!log) return;
+  const done = Object.values(log.done).filter(Boolean).length;
+  if(done >= state.habits.length && !state.goalNotifDates.includes(todayKey())){
+    state.goalNotifDates.push(todayKey());
+    pushNotification('أنجزت هدفك اليومي بالكامل! 🎉 استمر هيك');
+    saveState();
+  }
+}
+function checkAchievementNotifications(){
+  const streaks = computeStreaks();
+  const total = totalCompletions();
+  const unlocked = {
+    week7: streaks.longest >= 7,
+    goals10: streaks.goalDays >= 10,
+    streak10: streaks.longest >= 10,
+    habits20: total >= 20,
+  };
+  const names = { week7:'أسبوع منتج', goals10:'مركز الهدف', streak10:'لا تكسر السلسلة', habits20:'منضبط' };
+  let changed = false;
+  Object.keys(unlocked).forEach(key=>{
+    if(unlocked[key] && !state.unlockedAchievements.includes(key)){
+      state.unlockedAchievements.push(key);
+      pushNotification(`فتحت إنجاز جديد: ${names[key]} 🏆`);
+      changed = true;
+    }
+  });
+  if(changed) saveState();
+  return unlocked;
+}
+function timeAgo(iso){
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diffMs/60000);
+  if(mins < 1) return 'الآن';
+  if(mins < 60) return `قبل ${mins} دقيقة`;
+  const hrs = Math.floor(mins/60);
+  if(hrs < 24) return `قبل ${hrs} ساعة`;
+  const days = Math.floor(hrs/24);
+  return `قبل ${days} يوم`;
+}
+function renderNotifications(){
+  const list = document.getElementById('notifList');
+  const dot = document.getElementById('notifDot');
+  const unread = state.notifications.filter(n=>!n.read).length;
+  dot.style.display = unread > 0 ? 'block' : 'none';
+
+  if(state.notifications.length === 0){
+    list.innerHTML = '<div class="notif-empty">لسا ما في إشعارات. لما تحقق عاداتك أو تفتح إنجاز رح تظهر هون 🔔</div>';
+    return;
+  }
+  list.innerHTML = state.notifications.map(n => `
+    <div class="notif-item">${escapeHtml(n.text)}<span class="notif-time">${timeAgo(n.time)}</span></div>
+  `).join('');
+}
+function openNotifPanel(){
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  state.notifications.forEach(n => n.read = true);
+  saveState();
+  renderNotifications();
+}
+function closeNotifPanel(){
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
 }
 
 // ==================================================================
@@ -202,12 +282,15 @@ function escapeHtml(s){ const d = document.createElement('div'); d.textContent =
 
 // ==================================================================
 // رسم بياني مرسوم يدويًا على canvas (بدون أي مكتبة خارجية)
+// المهم هون: نثبّت حجم الـ canvas بالـ CSS (style.width/height) بشكل صريح
+// حتى ما يتمدد لحجم بكسلات الشاشة الحقيقية (اللي كان يكسر الصفحة كلها)
 // ==================================================================
-function setupCanvasDPR(canvas){
+function setupCanvasDPR(canvas, cssW, cssH){
   const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.getBoundingClientRect();
-  const w = rect.width || canvas.clientWidth;
-  const h = rect.height || canvas.clientHeight;
+  const w = cssW || canvas.clientWidth || 300;
+  const h = cssH || canvas.clientHeight || 150;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   const ctx = canvas.getContext('2d');
@@ -237,18 +320,26 @@ function buildRangeSeries(range){
   return { labels, values };
 }
 
+function getCSSColor(varName){
+  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+}
+
 function drawLineChart(canvas, labels, values){
-  const { ctx, w, h } = setupCanvasDPR(canvas);
+  const wrap = canvas.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  const { ctx, w, h } = setupCanvasDPR(canvas, rect.width, rect.height);
   ctx.clearRect(0, 0, w, h);
 
   const padL = 30, padR = 6, padT = 14, padB = 20;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
-  // خطوط الشبكة والتسميات
-  ctx.font = '10px -apple-system, "Segoe UI", Tahoma, Arial, sans-serif';
-  ctx.fillStyle = '#55586a';
-  ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+  const gridColor = document.documentElement.dataset.theme === 'light' ? 'rgba(20,22,40,0.08)' : 'rgba(255,255,255,0.055)';
+  const labelColor = getCSSColor('--text-faint') || '#55586a';
+
+  ctx.font = '10px Cairo, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif';
+  ctx.fillStyle = labelColor;
+  ctx.strokeStyle = gridColor;
   ctx.lineWidth = 1;
   [0,25,50,75,100].forEach(v=>{
     const y = padT + plotH - (v/100)*plotH;
@@ -260,7 +351,6 @@ function drawLineChart(canvas, labels, values){
     ctx.fillText(v+'%', 2, y+3);
   });
 
-  // تسميات المحور الأفقي (تخطي بعضها لو كتار)
   const maxLabels = 6;
   const step = Math.max(1, Math.ceil(labels.length / maxLabels));
   ctx.textAlign = 'center';
@@ -277,7 +367,6 @@ function drawLineChart(canvas, labels, values){
     y: padT + plotH - (Math.max(0,Math.min(100,v))/100)*plotH
   }));
 
-  // منطقة التدرج تحت الخط
   const grad = ctx.createLinearGradient(0, padT, 0, padT+plotH);
   grad.addColorStop(0, 'rgba(155,107,250,0.42)');
   grad.addColorStop(1, 'rgba(155,107,250,0)');
@@ -293,7 +382,6 @@ function drawLineChart(canvas, labels, values){
     ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
   }
 
-  // تعبئة المنطقة
   smoothPath();
   ctx.lineTo(pts[pts.length-1].x, padT+plotH);
   ctx.lineTo(pts[0].x, padT+plotH);
@@ -301,7 +389,6 @@ function drawLineChart(canvas, labels, values){
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // الخط المتوهج
   ctx.save();
   ctx.shadowColor = 'rgba(178,140,255,0.85)';
   ctx.shadowBlur = 10;
@@ -313,7 +400,6 @@ function drawLineChart(canvas, labels, values){
   ctx.stroke();
   ctx.restore();
 
-  // نقطة النهاية
   const last = pts[pts.length-1];
   ctx.save();
   ctx.shadowColor = 'rgba(178,140,255,0.9)';
@@ -329,16 +415,16 @@ function drawLineChart(canvas, labels, values){
 }
 
 function drawRing(canvas, percent){
-  const { ctx, w, h } = setupCanvasDPR(canvas);
+  const wrap = canvas.parentElement;
+  const rect = wrap.getBoundingClientRect();
+  const { ctx, w, h } = setupCanvasDPR(canvas, rect.width, rect.height);
   ctx.clearRect(0,0,w,h);
   const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 8;
 
   ctx.lineCap = 'round';
-
-  // الخلفية
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI*2);
-  ctx.strokeStyle = '#1a1c29';
+  ctx.strokeStyle = document.documentElement.dataset.theme === 'light' ? '#e4e6f0' : '#1a1c29';
   ctx.lineWidth = 11;
   ctx.stroke();
 
@@ -421,14 +507,15 @@ function renderRing(){
 }
 
 // ==================================================================
-// التقويم
+// التقويم — الخلايا الشهرية مبنية بترتيب Sunday→Saturday منطقيًا،
+// وقبل العرض نعكس كل أسبوع (صف من 7) حتى يتوافق مع container مضبوط LTR،
+// فيطلع بصريًا "الأحد" أول عمود من اليمين متل النسخة الأصلية بالضبط.
 // ==================================================================
 let calDate = todayDate();
 calDate.setDate(1);
 
 function renderCalendar(){
   const grid = document.getElementById('calGrid');
-  grid.innerHTML = '';
   document.getElementById('calMonthLabel').textContent = `${arabicMonths[calDate.getMonth()]} ${toArabicNum(calDate.getFullYear())}`;
 
   const firstDay = new Date(calDate.getFullYear(), calDate.getMonth(), 1);
@@ -437,47 +524,49 @@ function renderCalendar(){
   const daysInPrevMonth = new Date(calDate.getFullYear(), calDate.getMonth(), 0).getDate();
   const today = todayDate();
 
-  for(let i = startOffset-1; i >= 0; i--){
-    const cell = document.createElement('div');
-    cell.className = 'cal-day muted';
-    cell.textContent = toArabicNum(daysInPrevMonth - i);
-    grid.appendChild(cell);
-  }
+  const cells = [];
 
+  for(let i = startOffset-1; i >= 0; i--){
+    cells.push(buildDayCell(toArabicNum(daysInPrevMonth - i), true, false, false, null));
+  }
   for(let d = 1; d <= daysInMonth; d++){
     const dateObj = new Date(calDate.getFullYear(), calDate.getMonth(), d);
     const key = dateKey(dateObj);
     const isToday = dateObj.getTime() === today.getTime();
     const isFuture = dateObj > today;
-
-    const cell = document.createElement('div');
-    cell.className = 'cal-day' + (isToday ? ' today' : '');
-    const num = document.createElement('span');
-    num.textContent = toArabicNum(d);
-    cell.appendChild(num);
-
-    if(!isToday && !isFuture){
-      const rate = dayRate(key);
-      if(rate !== null){
-        const dotsWrap = document.createElement('div');
-        dotsWrap.className = 'cal-dots';
-        const dot = document.createElement('span');
-        dot.className = 'dot ' + (rate >= 80 ? 'excellent' : rate >= 50 ? 'good' : rate > 0 ? 'medium' : 'none');
-        dotsWrap.appendChild(dot);
-        cell.appendChild(dotsWrap);
-      }
-    }
-    grid.appendChild(cell);
+    const rate = (!isToday && !isFuture) ? dayRate(key) : null;
+    cells.push(buildDayCell(toArabicNum(d), false, isToday, isFuture, rate));
   }
-
   const totalCells = startOffset + daysInMonth;
   const remaining = (7 - (totalCells % 7)) % 7;
   for(let d = 1; d <= remaining; d++){
-    const cell = document.createElement('div');
-    cell.className = 'cal-day muted';
-    cell.textContent = toArabicNum(d);
-    grid.appendChild(cell);
+    cells.push(buildDayCell(toArabicNum(d), true, false, false, null));
   }
+
+  // نعكس كل صف أسبوعي (7 خلايا) حتى يطلع "الأحد" أول عمود من اليمين
+  const rows = [];
+  for(let i=0; i<cells.length; i+=7){
+    rows.push(cells.slice(i, i+7).reverse());
+  }
+  grid.innerHTML = '';
+  rows.forEach(row => row.forEach(cell => grid.appendChild(cell)));
+}
+
+function buildDayCell(label, muted, isToday, isFuture, rate){
+  const cell = document.createElement('div');
+  cell.className = 'cal-day' + (muted ? ' muted' : '') + (isToday ? ' today' : '');
+  const num = document.createElement('span');
+  num.textContent = label;
+  cell.appendChild(num);
+  if(!muted && !isToday && !isFuture && rate !== null){
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'cal-dots';
+    const dot = document.createElement('span');
+    dot.className = 'dot ' + (rate >= 80 ? 'excellent' : rate >= 50 ? 'good' : rate > 0 ? 'medium' : 'none');
+    dotsWrap.appendChild(dot);
+    cell.appendChild(dotsWrap);
+  }
+  return cell;
 }
 
 document.getElementById('calPrev').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()-1); renderCalendar(); });
@@ -487,14 +576,7 @@ document.getElementById('calNext').addEventListener('click', ()=>{ calDate.setMo
 // الإنجازات
 // ==================================================================
 function renderAchievements(){
-  const streaks = computeStreaks();
-  const total = totalCompletions();
-  const unlocked = {
-    week7: streaks.longest >= 7,
-    goals10: streaks.goalDays >= 10,
-    streak10: streaks.longest >= 10,
-    habits20: total >= 20,
-  };
+  const unlocked = checkAchievementNotifications();
   document.querySelectorAll('.badge').forEach(b=>{
     b.classList.toggle('locked', !unlocked[b.dataset.key]);
   });
@@ -567,7 +649,7 @@ document.getElementById('saveHabitBtn').addEventListener('click', ()=>{
 });
 
 // ==================================================================
-// القائمة الجانبية + التابات
+// القائمة الجانبية + التابات + الإشعارات
 // ==================================================================
 function openDrawer(){
   document.getElementById('drawer').classList.add('open');
@@ -582,11 +664,31 @@ document.getElementById('drawerClose').addEventListener('click', closeDrawer);
 document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
 document.getElementById('moreBtn').addEventListener('click', openDrawer);
 
-document.getElementById('themeBtn').addEventListener('click', function(){
-  const svgHost = this.querySelector('.icon');
-  const isSun = svgHost.dataset.icon === 'sun';
-  svgHost.dataset.icon = isSun ? 'moon' : 'sun';
-  mountIcons(this);
+document.getElementById('bellBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  const panel = document.getElementById('notifPanel');
+  if(panel.classList.contains('open')) closeNotifPanel();
+  else openNotifPanel();
+});
+document.getElementById('notifOverlay').addEventListener('click', closeNotifPanel);
+
+// ==================================================================
+// الوضع الداكن/الفاتح — تبديل حقيقي مع حفظ الاختيار
+// ==================================================================
+function applyTheme(mode){
+  document.documentElement.dataset.theme = mode;
+  localStorage.setItem(THEME_KEY, mode);
+  const iconHost = document.querySelector('#themeBtn .icon');
+  iconHost.dataset.icon = mode === 'light' ? 'sun' : 'moon';
+  mountIcons(document.getElementById('themeBtn'));
+  // نعيد رسم الكانفاسات لأن ألوان الشبكة/الحلقة بتختلف بين الوضعين
+  const activeRange = document.querySelector('.range-btn.active')?.dataset.range || '7';
+  renderChart(activeRange);
+  renderRing();
+}
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  applyTheme(current === 'light' ? 'dark' : 'light');
 });
 
 // ==================================================================
@@ -601,13 +703,18 @@ function renderAll(){
   renderRing();
   renderCalendar();
   renderAchievements();
+  renderNotifications();
 }
+
+// تطبيق الثيم المحفوظ قبل أي رسم
+const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+document.documentElement.dataset.theme = savedTheme;
+document.querySelector('#themeBtn .icon').dataset.icon = savedTheme === 'light' ? 'sun' : 'moon';
 
 mountIcons();
 buildIconPicker();
 renderAll();
 
-// إعادة رسم الرسوم عند تدوير الشاشة/تغيير الحجم لضمان الدقة
 let resizeTimer;
 window.addEventListener('resize', ()=>{
   clearTimeout(resizeTimer);

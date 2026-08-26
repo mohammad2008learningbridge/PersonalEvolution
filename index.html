@@ -21,10 +21,17 @@
       <span class="brand-name">BridgeUp</span>
     </div>
     <div class="topbar-actions">
-      <button class="icon-circle" id="themeBtn"><span class="icon" data-icon="sun"></span></button>
-      <button class="icon-circle bell"><span class="icon" data-icon="bell"></span><span class="dot-badge"></span></button>
+      <button class="icon-circle" id="themeBtn" title="تبديل الوضع الداكن/الفاتح"><span class="icon" data-icon="moon"></span></button>
+      <div class="notif-wrap">
+        <button class="icon-circle bell" id="bellBtn"><span class="icon" data-icon="bell"></span><span class="dot-badge" id="notifDot" style="display:none;"></span></button>
+        <div class="notif-panel" id="notifPanel">
+          <div class="notif-head">الإشعارات</div>
+          <div class="notif-list" id="notifList"></div>
+        </div>
+      </div>
     </div>
   </header>
+  <div class="notif-overlay" id="notifOverlay"></div>
 
   <!-- ===== قائمة جانبية منسدلة ===== -->
   <div class="drawer-overlay" id="drawerOverlay"></div>
@@ -64,14 +71,6 @@
     <!-- بطاقات الإحصائيات -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon orange"><span class="icon" data-icon="fire"></span></div>
-        <div class="stat-info">
-          <span class="stat-label">الأيام المتتالية</span>
-          <span class="stat-value" id="statStreak">0</span>
-          <span class="stat-sub" id="statStreakSub">أطول سلسلة: 0 يوم</span>
-        </div>
-      </div>
-      <div class="stat-card">
         <div class="stat-icon green"><span class="icon" data-icon="check"></span></div>
         <div class="stat-info">
           <span class="stat-label">العادة المكتملة</span>
@@ -80,11 +79,11 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon purple"><span class="icon" data-icon="star"></span></div>
+        <div class="stat-icon orange"><span class="icon" data-icon="fire"></span></div>
         <div class="stat-info">
-          <span class="stat-label">إجمالي النقاط</span>
-          <span class="stat-value" id="statPoints">0</span>
-          <span class="stat-sub" id="statPointsSub">+0 نقطة هذا الأسبوع</span>
+          <span class="stat-label">الأيام المتتالية</span>
+          <span class="stat-value" id="statStreak">0</span>
+          <span class="stat-sub" id="statStreakSub">أطول سلسلة: 0 يوم</span>
         </div>
       </div>
       <div class="stat-card">
@@ -93,6 +92,14 @@
           <span class="stat-label">الهدف اليومي</span>
           <span class="stat-value" id="statGoal">0/0</span>
           <span class="stat-sub">عادات مكتملة اليوم</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple"><span class="icon" data-icon="star"></span></div>
+        <div class="stat-info">
+          <span class="stat-label">إجمالي النقاط</span>
+          <span class="stat-value" id="statPoints">0</span>
+          <span class="stat-sub" id="statPointsSub">+0 نقطة هذا الأسبوع</span>
         </div>
       </div>
     </section>
@@ -144,7 +151,7 @@
         </div>
       </div>
       <div class="cal-weekdays">
-        <span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span><span>السبت</span>
+        <span>السبت</span><span>الجمعة</span><span>الخميس</span><span>الأربعاء</span><span>الثلاثاء</span><span>الاثنين</span><span>الأحد</span>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-legend">
@@ -160,7 +167,7 @@
       <h3>تحليلات سريعة</h3>
       <div class="quick-body">
         <div class="ring-wrap">
-          <canvas id="ringChart" width="120" height="120"></canvas>
+          <canvas id="ringChart"></canvas>
           <div class="ring-center"><span class="ring-value" id="ringValue">0%</span><span class="ring-label">معدل الاستمرارية</span></div>
         </div>
         <div class="quick-text">
@@ -178,25 +185,25 @@
         <a href="achievements.html" class="link">عرض الكل</a>
       </div>
       <div class="badges-grid" id="badgesGrid">
-        <div class="badge" data-key="week7">
-          <div class="hex purple"><span class="icon" data-icon="shield"></span></div>
-          <span class="badge-name">أسبوع منتج</span>
-          <span class="badge-desc">7 أيام متتالية</span>
-        </div>
-        <div class="badge" data-key="goals10">
-          <div class="hex green"><span class="icon" data-icon="target"></span></div>
-          <span class="badge-name">مركز الهدف</span>
-          <span class="badge-desc">أكملت 10 أهداف يومية</span>
+        <div class="badge" data-key="habits20">
+          <div class="hex blue"><span class="icon" data-icon="gem"></span></div>
+          <span class="badge-name">منضبط</span>
+          <span class="badge-desc">أكملت 20 عادة</span>
         </div>
         <div class="badge" data-key="streak10">
           <div class="hex orange"><span class="icon" data-icon="fire"></span></div>
           <span class="badge-name">لا تكسر السلسلة</span>
           <span class="badge-desc">10 أيام متتالية</span>
         </div>
-        <div class="badge" data-key="habits20">
-          <div class="hex blue"><span class="icon" data-icon="gem"></span></div>
-          <span class="badge-name">منضبط</span>
-          <span class="badge-desc">أكملت 20 عادة</span>
+        <div class="badge" data-key="goals10">
+          <div class="hex green"><span class="icon" data-icon="target"></span></div>
+          <span class="badge-name">مركز الهدف</span>
+          <span class="badge-desc">أكملت 10 أهداف يومية</span>
+        </div>
+        <div class="badge" data-key="week7">
+          <div class="hex purple"><span class="icon" data-icon="shield"></span></div>
+          <span class="badge-name">أسبوع منتج</span>
+          <span class="badge-desc">7 أيام متتالية</span>
         </div>
       </div>
     </section>
