@@ -1,15 +1,61 @@
 // ==================================================================
-// نظام التطور الشخصي — منطق البيانات (يبدأ من الصفر ويتراكم فعليًا)
+// نظام التطور الشخصي — بدون أي اعتماد على الإنترنت (كل شي مدمج بالملف)
 // ==================================================================
+
+// ---------- مكتبة أيقونات SVG مدمجة ----------
+const ICON_SVGS = {
+  bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+  xmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  'chevron-right': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,6 15,12 9,18"/></svg>',
+  'chevron-left': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,6 9,12 15,18"/></svg>',
+  ellipsis: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>',
+  house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z"/></svg>',
+  'circle-check': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="8,12.5 11,15.5 16,9"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="19" y1="20" x2="19" y2="15"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 C5 6 19 6 22 12 C19 18 5 18 2 12 Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 H17 V9 A5 5 0 0 1 7 9 Z"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="8" y1="20" x2="16" y2="20"/><path d="M7 5 H3 V8 A4 4 0 0 0 7 12"/><path d="M17 5 H21 V8 A4 4 0 0 0 17 12"/></svg>',
+  bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H18 V21 L12 16 L6 21 Z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg>',
+  fire: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 C9 6 6 9 6 13 A6 6 0 0 0 18 13 C18 10 16 9 15 7 C15 9 13 9 13 7 C13 5 12 3 12 2 Z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,12 9,17 20,6"/></svg>',
+  'book-open': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6 C10 4.5 6 4 4 4.5 V18 C6 17.5 10 18 12 19.5 C14 18 18 17.5 20 18 V4.5 C18 4 14 4.5 12 6 Z"/><line x1="12" y1="6" x2="12" y2="19.5"/></svg>',
+  dumbbell: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2"/><rect x="1.5" y="9" width="3" height="6" rx="1"/><rect x="19.5" y="9" width="3" height="6" rx="1"/><rect x="6" y="7" width="2.6" height="10" rx="1"/><rect x="15.4" y="7" width="2.6" height="10" rx="1"/></svg>',
+  'comment-dots': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5 H20 V16 H9 L5 20 V16 H4 Z"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 L4 16 L15 5 L19 9 L8 20 Z"/><line x1="13" y1="7" x2="17" y2="11"/></svg>',
+  droplet: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3 C15 8 18 11.5 18 15 A6 6 0 0 1 6 15 C6 11.5 9 8 12 3 Z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 14.5 A8.5 8.5 0 1 1 9.5 4 A7 7 0 0 0 20 14.5 Z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 20 C6 16 3 12.5 3 9 A4.5 4.5 0 0 1 12 7 A4.5 4.5 0 0 1 21 9 C21 12.5 18 16 12 20 Z"/></svg>',
+  utensils: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="2" x2="6" y2="22"/><line x1="3" y1="2" x2="3" y2="9"/><line x1="9" y1="2" x2="9" y2="9"/><path d="M3 9 C3 11 9 11 9 9"/><path d="M18 2 C15 2 15 8 18 9 V22"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 V8 A2 2 0 0 1 5 6 H19 A2 2 0 0 1 21 8 V18"/><line x1="3" y1="14" x2="21" y2="14"/><rect x="5" y="9" width="6" height="4" rx="1"/><line x1="3" y1="18" x2="3" y2="21"/><line x1="21" y1="18" x2="21" y2="21"/></svg>',
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8,6 3,12 8,18"/><polyline points="16,6 21,12 16,18"/></svg>',
+  activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,12 7,12 9,6 13,18 15,12 22,12"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 L20 5 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V5 Z"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6 3 H18 L22 9 L12 21 L2 9 Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.6" y2="6.6"/><line x1="17.4" y1="17.4" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.6" y2="17.4"/><line x1="17.4" y1="6.6" x2="19.1" y2="4.9"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10 A6 6 0 0 1 18 10 C18 14 19.5 15.5 20 16.5 H4 C4.5 15.5 6 14 6 10 Z"/><path d="M10 19 A2 2 0 0 0 14 19"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7 H19 L18 21 H6 Z"/><line x1="9" y1="10" x2="9" y2="18"/><line x1="15" y1="10" x2="15" y2="18"/><path d="M9 7 V4 H15 V7"/><line x1="3" y1="7" x2="21" y2="7"/></svg>',
+  'square-plus': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+  'trend-up': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,6"/><polyline points="15,6 21,6 21,12"/></svg>',
+  'trend-down': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,7 9,13 13,9 21,18"/><polyline points="15,18 21,18 21,12"/></svg>',
+};
+
+function iconHtml(name){ return ICON_SVGS[name] || ''; }
+
+function mountIcons(root=document){
+  root.querySelectorAll('[data-icon]').forEach(el=>{
+    el.innerHTML = iconHtml(el.dataset.icon);
+  });
+}
 
 const STORAGE_KEY = 'pe_state_v1';
 const arabicMonths = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const arabicWeekdays = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const arabicDigits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-
-function toArabicNum(n){
-  return String(n).replace(/[0-9]/g, d => arabicDigits[d]);
-}
+function toArabicNum(n){ return String(n).replace(/[0-9]/g, d => arabicDigits[d]); }
 
 // ---------- أدوات التاريخ ----------
 function pad(n){ return n < 10 ? '0'+n : ''+n; }
@@ -26,17 +72,15 @@ function loadState(){
   return { createdAt: todayKey(), habits: [], logs: {} };
 }
 function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
 let state = loadState();
 
 function ensureTodayLog(){
   const key = todayKey();
   if(!state.logs[key]) state.logs[key] = { done: {}, total: state.habits.length };
-  else state.logs[key].total = state.habits.length; // يحدّث العدد إذا انضافت عادة اليوم
+  else state.logs[key].total = state.habits.length;
   return state.logs[key];
 }
 
-// ---------- إدارة العادات ----------
 function addHabit(name, icon, color, time){
   state.habits.push({ id: 'h'+Date.now(), name, icon, color, time });
   saveState();
@@ -53,7 +97,6 @@ function toggleHabit(id){
   saveState();
 }
 
-// ---------- الحسابات ----------
 function computeStreaks(){
   const start = new Date(state.createdAt);
   const end = todayDate();
@@ -69,15 +112,11 @@ function computeStreaks(){
   }
   return { current: run, longest, goalDays };
 }
-
 function totalCompletions(){
   let n = 0;
-  Object.values(state.logs).forEach(log=>{
-    n += Object.values(log.done).filter(Boolean).length;
-  });
+  Object.values(state.logs).forEach(log=>{ n += Object.values(log.done).filter(Boolean).length; });
   return n;
 }
-
 function pointsInRange(days){
   const end = todayDate();
   const start = new Date(end);
@@ -89,15 +128,11 @@ function pointsInRange(days){
   }
   return pts;
 }
-
 function totalPoints(){
   let pts = 0;
-  Object.values(state.logs).forEach(log=>{
-    pts += Object.values(log.done).filter(Boolean).length * 10;
-  });
+  Object.values(state.logs).forEach(log=>{ pts += Object.values(log.done).filter(Boolean).length * 10; });
   return pts;
 }
-
 function dayRate(key){
   const log = state.logs[key];
   if(!log || !log.total) return null;
@@ -105,7 +140,7 @@ function dayRate(key){
 }
 
 // ==================================================================
-// الواجهة — بطاقات الإحصائيات
+// بطاقات الإحصائيات
 // ==================================================================
 function renderStats(){
   ensureTodayLog();
@@ -149,37 +184,36 @@ function renderHabits(){
     const li = document.createElement('li');
     li.className = 'habit-item';
     li.innerHTML = `
-      <div class="habit-icon ${h.color}"><i class="fa-solid ${h.icon}"></i></div>
+      <div class="habit-icon ${h.color}">${iconHtml(h.icon)}</div>
       <div class="habit-text"><span class="habit-name">${escapeHtml(h.name)}</span><span class="habit-time">${h.time}</span></div>
-      <button class="habit-status ${isDone?'done':'pending'}">${isDone?'<i class="fa-solid fa-check"></i>':''}</button>
-      <button class="habit-delete"><i class="fa-solid fa-trash"></i></button>
+      <button class="habit-status ${isDone?'done':'pending'}">${isDone?iconHtml('check'):''}</button>
+      <button class="habit-delete">${iconHtml('trash')}</button>
     `;
-    li.querySelector('.habit-status').addEventListener('click', ()=>{
-      toggleHabit(h.id);
-      renderAll();
-    });
+    li.querySelector('.habit-status').addEventListener('click', ()=>{ toggleHabit(h.id); renderAll(); });
     li.querySelector('.habit-delete').addEventListener('click', ()=>{
-      if(confirm(`حذف عادة "${h.name}"؟`)){
-        deleteHabit(h.id);
-        renderAll();
-      }
+      if(confirm(`حذف عادة "${h.name}"؟`)){ deleteHabit(h.id); renderAll(); }
     });
     list.appendChild(li);
   });
 
   chip.textContent = `${toArabicNum(done)}/${toArabicNum(state.habits.length)} مكتملة`;
 }
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-function escapeHtml(s){
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
+// ==================================================================
+// رسم بياني مرسوم يدويًا على canvas (بدون أي مكتبة خارجية)
+// ==================================================================
+function setupCanvasDPR(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || canvas.clientWidth;
+  const h = rect.height || canvas.clientHeight;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
 }
-
-// ==================================================================
-// الرسم البياني للاستمرارية
-// ==================================================================
-let progressChart;
 
 function buildRangeSeries(range){
   const end = todayDate();
@@ -203,56 +237,138 @@ function buildRangeSeries(range){
   return { labels, values };
 }
 
+function drawLineChart(canvas, labels, values){
+  const { ctx, w, h } = setupCanvasDPR(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 30, padR = 6, padT = 14, padB = 20;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  // خطوط الشبكة والتسميات
+  ctx.font = '10px -apple-system, "Segoe UI", Tahoma, Arial, sans-serif';
+  ctx.fillStyle = '#55586a';
+  ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+  ctx.lineWidth = 1;
+  [0,25,50,75,100].forEach(v=>{
+    const y = padT + plotH - (v/100)*plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillText(v+'%', 2, y+3);
+  });
+
+  // تسميات المحور الأفقي (تخطي بعضها لو كتار)
+  const maxLabels = 6;
+  const step = Math.max(1, Math.ceil(labels.length / maxLabels));
+  ctx.textAlign = 'center';
+  labels.forEach((lab, i)=>{
+    if(i % step !== 0 && i !== labels.length-1) return;
+    const x = padL + (labels.length===1 ? plotW/2 : (i/(labels.length-1))*plotW);
+    ctx.fillText(lab, x, h - 4);
+  });
+
+  if(values.length === 0) return;
+
+  const pts = values.map((v,i)=>({
+    x: padL + (values.length===1 ? plotW/2 : (i/(values.length-1))*plotW),
+    y: padT + plotH - (Math.max(0,Math.min(100,v))/100)*plotH
+  }));
+
+  // منطقة التدرج تحت الخط
+  const grad = ctx.createLinearGradient(0, padT, 0, padT+plotH);
+  grad.addColorStop(0, 'rgba(155,107,250,0.42)');
+  grad.addColorStop(1, 'rgba(155,107,250,0)');
+
+  function smoothPath(){
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i=1;i<pts.length;i++){
+      const xc = (pts[i].x + pts[i-1].x)/2;
+      const yc = (pts[i].y + pts[i-1].y)/2;
+      ctx.quadraticCurveTo(pts[i-1].x, pts[i-1].y, xc, yc);
+    }
+    ctx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+  }
+
+  // تعبئة المنطقة
+  smoothPath();
+  ctx.lineTo(pts[pts.length-1].x, padT+plotH);
+  ctx.lineTo(pts[0].x, padT+plotH);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // الخط المتوهج
+  ctx.save();
+  ctx.shadowColor = 'rgba(178,140,255,0.85)';
+  ctx.shadowBlur = 10;
+  smoothPath();
+  ctx.strokeStyle = '#b28cff';
+  ctx.lineWidth = 2.6;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.restore();
+
+  // نقطة النهاية
+  const last = pts[pts.length-1];
+  ctx.save();
+  ctx.shadowColor = 'rgba(178,140,255,0.9)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.arc(last.x, last.y, 4.2, 0, Math.PI*2);
+  ctx.fillStyle = '#b28cff';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRing(canvas, percent){
+  const { ctx, w, h } = setupCanvasDPR(canvas);
+  ctx.clearRect(0,0,w,h);
+  const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 8;
+
+  ctx.lineCap = 'round';
+
+  // الخلفية
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.strokeStyle = '#1a1c29';
+  ctx.lineWidth = 11;
+  ctx.stroke();
+
+  if(percent > 0){
+    ctx.save();
+    ctx.shadowColor = 'rgba(155,107,250,0.7)';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    const start = -Math.PI/2;
+    const end = start + (percent/100)*Math.PI*2;
+    ctx.arc(cx, cy, r, start, end);
+    ctx.strokeStyle = '#9b6bfa';
+    ctx.lineWidth = 11;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
 function renderChart(range){
   const hasData = state.habits.length > 0 && Object.keys(state.logs).length > 0;
   document.getElementById('chartEmpty').style.display = hasData ? 'none' : 'flex';
   document.getElementById('chartBadge').style.display = hasData ? 'flex' : 'none';
   document.getElementById('progressChart').style.opacity = hasData ? '1' : '0';
+  if(!hasData) return;
 
   const { labels, values } = buildRangeSeries(range);
-  const ctx = document.getElementById('progressChart').getContext('2d');
-  const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-  gradient.addColorStop(0, 'rgba(155,107,250,0.45)');
-  gradient.addColorStop(1, 'rgba(155,107,250,0)');
+  drawLineChart(document.getElementById('progressChart'), labels, values);
 
-  if(progressChart) progressChart.destroy();
-  progressChart = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [{
-        data: values,
-        borderColor: '#b28cff',
-        borderWidth: 3,
-        backgroundColor: gradient,
-        fill: true,
-        tension: 0.45,
-        pointRadius: (c) => c.dataIndex === values.length - 1 ? 5 : 0,
-        pointBackgroundColor: '#b28cff',
-        pointBorderColor: '#fff',
-        pointBorderWidth: 2,
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display:false }, tooltip:{
-        backgroundColor:'#181a26', titleColor:'#fff', bodyColor:'#c9c9d6',
-        borderColor:'rgba(155,107,250,0.4)', borderWidth:1, padding:9,
-        callbacks:{ label:(c)=> ' ' + c.parsed.y + '%' }
-      }},
-      scales:{
-        x:{ grid:{display:false}, ticks:{ color:'#55586a', font:{family:'Cairo', size:10}, maxRotation:0, autoSkip:true, maxTicksLimit:7 } },
-        y:{ min:0, max:100, ticks:{ stepSize:25, color:'#55586a', callback:(v)=>v+'%', font:{family:'Cairo', size:10} },
-            grid:{ color:'rgba(255,255,255,0.05)' } }
-      }
-    }
-  });
-
-  if(labels.length){
-    document.getElementById('badgeDate').textContent = labels[labels.length-1];
-    document.getElementById('badgeValue').innerHTML = '<i class="dot"></i> ' + values[values.length-1] + '%';
-  }
+  document.getElementById('badgeDate').textContent = labels[labels.length-1];
+  document.getElementById('badgeValue').innerHTML = '<i class="dot"></i> ' + values[values.length-1] + '%';
 }
 
 document.querySelectorAll('.range-btn').forEach(btn=>{
@@ -264,38 +380,8 @@ document.querySelectorAll('.range-btn').forEach(btn=>{
 });
 
 // ==================================================================
-// حلقة معدل الاستمرارية + المقارنة الأسبوعية
+// حلقة معدل الاستمرارية
 // ==================================================================
-let ringChart;
-function renderRing(){
-  const rate7 = averageRate(7);
-  const rate14to7 = averageRate(14, 7); // الأسبوع اللي قبل
-
-  document.getElementById('ringValue').textContent = toArabicNum(rate7) + '%';
-  const diff = rate7 - rate14to7;
-  const changeEl = document.getElementById('quickChange');
-  const noteEl = document.getElementById('quickNote');
-
-  if(state.habits.length === 0){
-    changeEl.innerHTML = '٠%';
-    changeEl.style.color = 'var(--text-dim)';
-    noteEl.textContent = 'ضيف عاداتك وابدأ 🌱';
-  } else {
-    const sign = diff >= 0 ? '+' : '';
-    changeEl.innerHTML = `${sign}${toArabicNum(Math.abs(diff))}% <i class="fa-solid ${diff>=0?'fa-arrow-trend-up':'fa-arrow-trend-down'}"></i>`;
-    changeEl.style.color = diff >= 0 ? 'var(--green)' : '#f87171';
-    noteEl.textContent = diff > 0 ? 'تحسن رائع! 👍' : (diff < 0 ? 'ركّز أكتر هالأسبوع 💪' : 'ثابت متل الصخرة 🪨');
-  }
-
-  const ctx = document.getElementById('ringChart').getContext('2d');
-  if(ringChart) ringChart.destroy();
-  ringChart = new Chart(ctx, {
-    type:'doughnut',
-    data:{ datasets:[{ data:[rate7, 100-rate7], backgroundColor:['#9b6bfa','#1a1c29'], borderWidth:0, cutout:'78%' }]},
-    options:{ responsive:false, plugins:{ tooltip:{enabled:false}, legend:{display:false} } }
-  });
-}
-
 function averageRate(daysBack, offset=0){
   const end = todayDate();
   end.setDate(end.getDate() - offset);
@@ -311,6 +397,29 @@ function averageRate(daysBack, offset=0){
   return count ? Math.round(sum / count) : 0;
 }
 
+function renderRing(){
+  const rate7 = averageRate(7);
+  const ratePrev7 = averageRate(7, 7);
+
+  document.getElementById('ringValue').textContent = toArabicNum(rate7) + '%';
+  drawRing(document.getElementById('ringChart'), rate7);
+
+  const diff = rate7 - ratePrev7;
+  const changeEl = document.getElementById('quickChange');
+  const noteEl = document.getElementById('quickNote');
+
+  if(state.habits.length === 0){
+    changeEl.textContent = '٠%';
+    changeEl.style.color = 'var(--text-dim)';
+    noteEl.textContent = 'ضيف عاداتك وابدأ 🌱';
+  } else {
+    const sign = diff >= 0 ? '+' : '';
+    changeEl.innerHTML = `${sign}${toArabicNum(Math.abs(diff))}% <span class="icon" style="font-size:15px">${iconHtml(diff>=0?'trend-up':'trend-down')}</span>`;
+    changeEl.style.color = diff >= 0 ? 'var(--green)' : '#f87171';
+    noteEl.textContent = diff > 0 ? 'تحسن رائع! 👍' : (diff < 0 ? 'ركّز أكتر هالأسبوع 💪' : 'ثابت متل الصخرة 🪨');
+  }
+}
+
 // ==================================================================
 // التقويم
 // ==================================================================
@@ -320,7 +429,7 @@ calDate.setDate(1);
 function renderCalendar(){
   const grid = document.getElementById('calGrid');
   grid.innerHTML = '';
-  document.getElementById('calMonthLabel').textContent = `${arabicMonths[calDate.getMonth()]} ${calDate.getFullYear()}`;
+  document.getElementById('calMonthLabel').textContent = `${arabicMonths[calDate.getMonth()]} ${toArabicNum(calDate.getFullYear())}`;
 
   const firstDay = new Date(calDate.getFullYear(), calDate.getMonth(), 1);
   const startOffset = firstDay.getDay();
@@ -371,14 +480,8 @@ function renderCalendar(){
   }
 }
 
-document.getElementById('calPrev').addEventListener('click', ()=>{
-  calDate.setMonth(calDate.getMonth()-1);
-  renderCalendar();
-});
-document.getElementById('calNext').addEventListener('click', ()=>{
-  calDate.setMonth(calDate.getMonth()+1);
-  renderCalendar();
-});
+document.getElementById('calPrev').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()-1); renderCalendar(); });
+document.getElementById('calNext').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()+1); renderCalendar(); });
 
 // ==================================================================
 // الإنجازات
@@ -393,8 +496,7 @@ function renderAchievements(){
     habits20: total >= 20,
   };
   document.querySelectorAll('.badge').forEach(b=>{
-    const key = b.dataset.key;
-    b.classList.toggle('locked', !unlocked[key]);
+    b.classList.toggle('locked', !unlocked[b.dataset.key]);
   });
 }
 
@@ -411,18 +513,10 @@ function renderDate(){
 // نافذة إضافة عادة
 // ==================================================================
 const iconOptions = [
-  {icon:'fa-book-open', color:'blue'},
-  {icon:'fa-dumbbell', color:'purple'},
-  {icon:'fa-bullseye', color:'teal'},
-  {icon:'fa-comment-dots', color:'orange'},
-  {icon:'fa-pen', color:'pink'},
-  {icon:'fa-droplet', color:'cyan'},
-  {icon:'fa-moon', color:'purple'},
-  {icon:'fa-heart', color:'pink'},
-  {icon:'fa-utensils', color:'green'},
-  {icon:'fa-bed', color:'blue'},
-  {icon:'fa-code', color:'cyan'},
-  {icon:'fa-person-running', color:'orange'},
+  {icon:'book-open', color:'blue'}, {icon:'dumbbell', color:'purple'}, {icon:'target', color:'teal'},
+  {icon:'comment-dots', color:'orange'}, {icon:'pen', color:'pink'}, {icon:'droplet', color:'cyan'},
+  {icon:'moon', color:'purple'}, {icon:'heart', color:'pink'}, {icon:'utensils', color:'green'},
+  {icon:'bed', color:'blue'}, {icon:'code', color:'cyan'}, {icon:'activity', color:'orange'},
 ];
 let selectedIcon = iconOptions[0];
 let selectedTime = 'صباحاً';
@@ -434,7 +528,7 @@ function buildIconPicker(){
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'icon-opt' + (idx===0 ? ' selected' : '');
-    btn.innerHTML = `<i class="fa-solid ${opt.icon}"></i>`;
+    btn.innerHTML = iconHtml(opt.icon);
     btn.addEventListener('click', ()=>{
       selectedIcon = opt;
       wrap.querySelectorAll('.icon-opt').forEach(b=>b.classList.remove('selected'));
@@ -449,9 +543,7 @@ function openModal(){
   document.getElementById('habitNameInput').value = '';
   document.getElementById('habitNameInput').focus();
 }
-function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('open');
-}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
 
 document.getElementById('openAddHabitInline').addEventListener('click', openModal);
 document.getElementById('openAddHabitDrawer').addEventListener('click', ()=>{ closeDrawer(); openModal(); });
@@ -468,7 +560,7 @@ document.querySelectorAll('.time-btn').forEach(btn=>{
 
 document.getElementById('saveHabitBtn').addEventListener('click', ()=>{
   const name = document.getElementById('habitNameInput').value.trim();
-  if(!name) { document.getElementById('habitNameInput').focus(); return; }
+  if(!name){ document.getElementById('habitNameInput').focus(); return; }
   addHabit(name, selectedIcon.icon, selectedIcon.color, selectedTime);
   closeModal();
   renderAll();
@@ -490,11 +582,11 @@ document.getElementById('drawerClose').addEventListener('click', closeDrawer);
 document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
 document.getElementById('moreBtn').addEventListener('click', openDrawer);
 
-// تبديل الوضع الليلي/النهاري (بصري فقط حاليًا)
 document.getElementById('themeBtn').addEventListener('click', function(){
-  const icon = this.querySelector('i');
-  icon.classList.toggle('fa-sun');
-  icon.classList.toggle('fa-moon');
+  const svgHost = this.querySelector('.icon');
+  const isSun = svgHost.dataset.icon === 'sun';
+  svgHost.dataset.icon = isSun ? 'moon' : 'sun';
+  mountIcons(this);
 });
 
 // ==================================================================
@@ -511,5 +603,17 @@ function renderAll(){
   renderAchievements();
 }
 
+mountIcons();
 buildIconPicker();
 renderAll();
+
+// إعادة رسم الرسوم عند تدوير الشاشة/تغيير الحجم لضمان الدقة
+let resizeTimer;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{
+    const activeRange = document.querySelector('.range-btn.active')?.dataset.range || '7';
+    renderChart(activeRange);
+    renderRing();
+  }, 150);
+});

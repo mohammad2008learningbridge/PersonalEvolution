@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>نظام التطور الشخصي</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,14 +12,14 @@
 
   <!-- ===== الشريط العلوي ===== -->
   <header class="topbar">
-    <button class="icon-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+    <button class="icon-btn" id="menuBtn"><span class="icon" data-icon="bars"></span></button>
     <div class="brand">
-      <div class="brand-icon"><i class="fa-solid fa-chess-king"></i></div>
+      <div class="brand-icon">B</div>
       <span class="brand-name">BridgeUp</span>
     </div>
     <div class="topbar-actions">
-      <button class="icon-circle" id="themeBtn"><i class="fa-solid fa-sun"></i></button>
-      <button class="icon-circle bell"><i class="fa-regular fa-bell"></i><span class="dot-badge"></span></button>
+      <button class="icon-circle" id="themeBtn"><span class="icon" data-icon="sun"></span></button>
+      <button class="icon-circle bell"><span class="icon" data-icon="bell"></span><span class="dot-badge"></span></button>
     </div>
   </header>
 
@@ -31,25 +28,25 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <div class="brand">
-        <div class="brand-icon"><i class="fa-solid fa-chess-king"></i></div>
+        <div class="brand-icon">B</div>
         <span class="brand-name">BridgeUp</span>
       </div>
-      <button class="icon-btn" id="drawerClose"><i class="fa-solid fa-xmark"></i></button>
+      <button class="icon-btn" id="drawerClose"><span class="icon" data-icon="xmark"></span></button>
     </div>
     <nav class="nav">
-      <a href="index.html" class="nav-item active"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a>
-      <a href="habits.html" class="nav-item"><i class="fa-regular fa-circle-check"></i><span>عاداتي</span></a>
-      <a href="calendar.html" class="nav-item"><i class="fa-regular fa-calendar"></i><span>التقويم</span></a>
-      <a href="stats.html" class="nav-item"><i class="fa-solid fa-chart-simple"></i><span>الإحصائيات</span></a>
-      <a href="analytics.html" class="nav-item"><i class="fa-regular fa-eye"></i><span>تحليلات</span></a>
-      <a href="achievements.html" class="nav-item"><i class="fa-solid fa-trophy"></i><span>الإنجازات</span></a>
-      <a href="notes.html" class="nav-item"><i class="fa-regular fa-bookmark"></i><span>الملاحظات</span></a>
-      <a href="settings.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></a>
+      <a href="index.html" class="nav-item active"><span class="icon" data-icon="house"></span><span>الرئيسية</span></a>
+      <a href="habits.html" class="nav-item"><span class="icon" data-icon="circle-check"></span><span>عاداتي</span></a>
+      <a href="calendar.html" class="nav-item"><span class="icon" data-icon="calendar"></span><span>التقويم</span></a>
+      <a href="stats.html" class="nav-item"><span class="icon" data-icon="chart"></span><span>الإحصائيات</span></a>
+      <a href="analytics.html" class="nav-item"><span class="icon" data-icon="eye"></span><span>تحليلات</span></a>
+      <a href="achievements.html" class="nav-item"><span class="icon" data-icon="trophy"></span><span>الإنجازات</span></a>
+      <a href="notes.html" class="nav-item"><span class="icon" data-icon="bookmark"></span><span>الملاحظات</span></a>
+      <a href="settings.html" class="nav-item"><span class="icon" data-icon="gear"></span><span>الإعدادات</span></a>
     </nav>
     <div class="quote-card">
       <p>"الانضباط هو الجسر بين الأهداف والإنجازات."</p>
     </div>
-    <button class="add-habit-btn" id="openAddHabitDrawer"><i class="fa-solid fa-plus"></i> إضافة عادة جديدة</button>
+    <button class="add-habit-btn" id="openAddHabitDrawer"><span class="icon" data-icon="plus"></span> إضافة عادة جديدة</button>
   </aside>
 
   <!-- ===== المحتوى الرئيسي ===== -->
@@ -58,13 +55,13 @@
     <!-- شريط التاريخ -->
     <section class="page-head">
       <p class="tagline">ركز على التقدم، وليس على الكمال.</p>
-      <div class="date-pill"><span id="today-date">—</span> <i class="fa-regular fa-calendar"></i></div>
+      <div class="date-pill"><span id="today-date">—</span> <span class="icon" data-icon="calendar"></span></div>
     </section>
 
     <!-- بطاقات الإحصائيات -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon orange"><i class="fa-solid fa-fire"></i></div>
+        <div class="stat-icon orange"><span class="icon" data-icon="fire"></span></div>
         <div class="stat-info">
           <span class="stat-label">الأيام المتتالية</span>
           <span class="stat-value" id="statStreak">٠</span>
@@ -72,7 +69,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon green"><i class="fa-solid fa-check"></i></div>
+        <div class="stat-icon green"><span class="icon" data-icon="check"></span></div>
         <div class="stat-info">
           <span class="stat-label">العادة المكتملة</span>
           <span class="stat-value" id="statCompletion">٠%</span>
@@ -80,7 +77,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon purple"><i class="fa-solid fa-star"></i></div>
+        <div class="stat-icon purple"><span class="icon" data-icon="star"></span></div>
         <div class="stat-info">
           <span class="stat-label">إجمالي النقاط</span>
           <span class="stat-value" id="statPoints">٠</span>
@@ -88,7 +85,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon blue"><i class="fa-solid fa-bullseye"></i></div>
+        <div class="stat-icon blue"><span class="icon" data-icon="target"></span></div>
         <div class="stat-info">
           <span class="stat-label">الهدف اليومي</span>
           <span class="stat-value" id="statGoal">٠/٠</span>
@@ -124,12 +121,12 @@
         <h3>عاداتي اليوم</h3>
         <div class="head-actions">
           <span class="chip" id="habitsChip">٠/٠ مكتملة</span>
-          <button class="add-inline-btn" id="openAddHabitInline"><i class="fa-solid fa-plus"></i></button>
+          <button class="add-inline-btn" id="openAddHabitInline"><span class="icon" data-icon="plus"></span></button>
         </div>
       </div>
       <ul class="habit-list" id="habitList"></ul>
       <div class="empty-state" id="habitsEmpty">
-        <i class="fa-regular fa-square-plus"></i>
+        <span class="icon" data-icon="square-plus"></span>
         <p>ما عندك عادات بعد.<br>دوس على + وابدأ رحلتك 🌱</p>
       </div>
     </section>
@@ -139,8 +136,8 @@
       <div class="card-head">
         <h3 id="calMonthLabel">—</h3>
         <div class="cal-nav">
-          <button id="calPrev"><i class="fa-solid fa-chevron-right"></i></button>
-          <button id="calNext"><i class="fa-solid fa-chevron-left"></i></button>
+          <button id="calPrev"><span class="icon" data-icon="chevron-right"></span></button>
+          <button id="calNext"><span class="icon" data-icon="chevron-left"></span></button>
         </div>
       </div>
       <div class="cal-weekdays">
@@ -165,7 +162,7 @@
         </div>
         <div class="quick-text">
           <span class="quick-caption">مقارنة بالأسبوع الماضي</span>
-          <span class="quick-change" id="quickChange">٠% <i class="fa-solid fa-arrow-trend-up"></i></span>
+          <span class="quick-change" id="quickChange">٠%</span>
           <span class="quick-note" id="quickNote">ضيف عاداتك وابدأ 🌱</span>
         </div>
       </div>
@@ -179,22 +176,22 @@
       </div>
       <div class="badges-grid" id="badgesGrid">
         <div class="badge" data-key="week7">
-          <div class="hex purple"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="hex purple"><span class="icon" data-icon="shield"></span></div>
           <span class="badge-name">أسبوع منتج</span>
           <span class="badge-desc">7 أيام متتالية</span>
         </div>
         <div class="badge" data-key="goals10">
-          <div class="hex green"><i class="fa-solid fa-bullseye"></i></div>
+          <div class="hex green"><span class="icon" data-icon="target"></span></div>
           <span class="badge-name">مركز الهدف</span>
           <span class="badge-desc">أكملت 10 أهداف يومية</span>
         </div>
         <div class="badge" data-key="streak10">
-          <div class="hex orange"><i class="fa-solid fa-fire"></i></div>
+          <div class="hex orange"><span class="icon" data-icon="fire"></span></div>
           <span class="badge-name">لا تكسر السلسلة</span>
           <span class="badge-desc">10 أيام متتالية</span>
         </div>
         <div class="badge" data-key="habits20">
-          <div class="hex blue"><i class="fa-solid fa-gem"></i></div>
+          <div class="hex blue"><span class="icon" data-icon="gem"></span></div>
           <span class="badge-name">منضبط</span>
           <span class="badge-desc">أكملت 20 عادة</span>
         </div>
@@ -206,11 +203,11 @@
 
   <!-- ===== شريط التابات السفلي ===== -->
   <nav class="bottom-tabbar">
-    <a href="index.html" class="tab-item active"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a>
-    <a href="habits.html" class="tab-item"><i class="fa-regular fa-circle-check"></i><span>عاداتي</span></a>
-    <a href="calendar.html" class="tab-item"><i class="fa-regular fa-calendar"></i><span>التقويم</span></a>
-    <a href="stats.html" class="tab-item"><i class="fa-solid fa-chart-simple"></i><span>الإحصائيات</span></a>
-    <button class="tab-item" id="moreBtn"><i class="fa-solid fa-ellipsis"></i><span>المزيد</span></button>
+    <a href="index.html" class="tab-item active"><span class="icon" data-icon="house"></span><span>الرئيسية</span></a>
+    <a href="habits.html" class="tab-item"><span class="icon" data-icon="circle-check"></span><span>عاداتي</span></a>
+    <a href="calendar.html" class="tab-item"><span class="icon" data-icon="calendar"></span><span>التقويم</span></a>
+    <a href="stats.html" class="tab-item"><span class="icon" data-icon="chart"></span><span>الإحصائيات</span></a>
+    <button class="tab-item" id="moreBtn"><span class="icon" data-icon="ellipsis"></span><span>المزيد</span></button>
   </nav>
 
 </div>
@@ -220,7 +217,7 @@
   <div class="modal">
     <div class="modal-head">
       <h3>عادة جديدة</h3>
-      <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+      <button class="modal-close" id="modalClose"><span class="icon" data-icon="xmark"></span></button>
     </div>
 
     <label class="modal-label">اسم العادة</label>
@@ -241,7 +238,6 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
