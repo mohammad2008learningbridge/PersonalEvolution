@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>نظام التطور الشخصي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -64,15 +67,15 @@
         <div class="stat-icon orange"><span class="icon" data-icon="fire"></span></div>
         <div class="stat-info">
           <span class="stat-label">الأيام المتتالية</span>
-          <span class="stat-value" id="statStreak">٠</span>
-          <span class="stat-sub" id="statStreakSub">أطول سلسلة: ٠ يوم</span>
+          <span class="stat-value" id="statStreak">0</span>
+          <span class="stat-sub" id="statStreakSub">أطول سلسلة: 0 يوم</span>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon green"><span class="icon" data-icon="check"></span></div>
         <div class="stat-info">
           <span class="stat-label">العادة المكتملة</span>
-          <span class="stat-value" id="statCompletion">٠%</span>
+          <span class="stat-value" id="statCompletion">0%</span>
           <span class="stat-sub">من إجمالي العادات</span>
         </div>
       </div>
@@ -80,15 +83,15 @@
         <div class="stat-icon purple"><span class="icon" data-icon="star"></span></div>
         <div class="stat-info">
           <span class="stat-label">إجمالي النقاط</span>
-          <span class="stat-value" id="statPoints">٠</span>
-          <span class="stat-sub" id="statPointsSub">+٠ نقطة هذا الأسبوع</span>
+          <span class="stat-value" id="statPoints">0</span>
+          <span class="stat-sub" id="statPointsSub">+0 نقطة هذا الأسبوع</span>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon blue"><span class="icon" data-icon="target"></span></div>
         <div class="stat-info">
           <span class="stat-label">الهدف اليومي</span>
-          <span class="stat-value" id="statGoal">٠/٠</span>
+          <span class="stat-value" id="statGoal">0/0</span>
           <span class="stat-sub">عادات مكتملة اليوم</span>
         </div>
       </div>
@@ -109,7 +112,7 @@
         <canvas id="progressChart"></canvas>
         <div class="chart-badge" id="chartBadge" style="display:none;">
           <span class="badge-date" id="badgeDate">—</span>
-          <span class="badge-value" id="badgeValue"><i class="dot"></i> ٠%</span>
+          <span class="badge-value" id="badgeValue"><i class="dot"></i> 0%</span>
         </div>
         <div class="chart-empty" id="chartEmpty">لسا ما عندك بيانات — ضيف عادة وحققها ليبلش الرسم يتحرك 📈</div>
       </div>
@@ -120,7 +123,7 @@
       <div class="card-head">
         <h3>عاداتي اليوم</h3>
         <div class="head-actions">
-          <span class="chip" id="habitsChip">٠/٠ مكتملة</span>
+          <span class="chip" id="habitsChip">0/0 مكتملة</span>
           <button class="add-inline-btn" id="openAddHabitInline"><span class="icon" data-icon="plus"></span></button>
         </div>
       </div>
@@ -158,11 +161,11 @@
       <div class="quick-body">
         <div class="ring-wrap">
           <canvas id="ringChart" width="120" height="120"></canvas>
-          <div class="ring-center"><span class="ring-value" id="ringValue">٠%</span><span class="ring-label">معدل الاستمرارية</span></div>
+          <div class="ring-center"><span class="ring-value" id="ringValue">0%</span><span class="ring-label">معدل الاستمرارية</span></div>
         </div>
         <div class="quick-text">
           <span class="quick-caption">مقارنة بالأسبوع الماضي</span>
-          <span class="quick-change" id="quickChange">٠%</span>
+          <span class="quick-change" id="quickChange">0%</span>
           <span class="quick-note" id="quickNote">ضيف عاداتك وابدأ 🌱</span>
         </div>
       </div>

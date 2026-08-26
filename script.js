@@ -54,8 +54,8 @@ function mountIcons(root=document){
 const STORAGE_KEY = 'pe_state_v1';
 const arabicMonths = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const arabicWeekdays = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const arabicDigits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-function toArabicNum(n){ return String(n).replace(/[0-9]/g, d => arabicDigits[d]); }
+// نستخدم أرقام إنجليزية عادية (0,1,2..) لأنها الأوضح على كل الأجهزة ومطابقة للتصميم الأصلي
+function toArabicNum(n){ return String(n); }
 
 // ---------- أدوات التاريخ ----------
 function pad(n){ return n < 10 ? '0'+n : ''+n; }
@@ -171,7 +171,7 @@ function renderHabits(){
   if(state.habits.length === 0){
     empty.style.display = 'flex';
     list.style.display = 'none';
-    chip.textContent = '٠/٠ مكتملة';
+    chip.textContent = '0/0 مكتملة';
     return;
   }
   empty.style.display = 'none';
@@ -409,7 +409,7 @@ function renderRing(){
   const noteEl = document.getElementById('quickNote');
 
   if(state.habits.length === 0){
-    changeEl.textContent = '٠%';
+    changeEl.textContent = '0%';
     changeEl.style.color = 'var(--text-dim)';
     noteEl.textContent = 'ضيف عاداتك وابدأ 🌱';
   } else {
